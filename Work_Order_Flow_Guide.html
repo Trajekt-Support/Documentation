@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work Order Flow Guide</title>
+<meta name="claude:search" content="An interactive flow chart of the field-service Work Order process, from the first request to the technician's invoice. Click any box to see the steps, tools, owners, manual backup steps and common failure points, or pick a starting point and walk through it step by step like a safety briefing. Also known as a process map, SOP flowchart or swimlane guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, safety-card clear; 8th-grade words.
+   IDEA: an airplane safety card — numbered phases, one picture, follow the arrows.
+   PICTURE: the flow chart itself, phases as bands, paths light up.
+   COLOUR and TYPE: Trajekt black #030303, blue #3E63DD, green #30A46C, light blue #9EB1FF; Figtree + Inter.
+   LAYOUT: black header with path picker, chart below, drawer on click; stacks to a list under 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0e13);--ink:light-dark(#030303,#eef0f6);--mut:light-dark(#596070,#9aa2b4);--line:light-dark(#dfe3ea,#272c37);--band:light-dark(#f5f7fb,#12151c);--card:light-dark(#fff,#161a22);--blue:#3E63DD;--lb:#9EB1FF;--green:#30A46C;--amber:#C27C00;--red:#D93D42;--tint:light-dark(#eef2fe,#1a2240);--gt:light-dark(#e9f6ef,#132a1f);--at:light-dark(#fdf3e1,#2e2412);--rt:light-dark(#fde9ea,#341a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Figtree,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+a{color:var(--blue)}button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lb);outline-offset:2px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.c-conn{background:var(--gt);color:var(--green)}.c-hard{background:var(--at);color:var(--amber)}.c-risk,.c-none{background:var(--rt);color:var(--red)}.c-inf{background:var(--band);color:var(--mut);border:1px dashed var(--mut)}.c-need{background:var(--at);color:var(--amber)}.c-doc{background:var(--tint);color:var(--blue)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#030303;color:#fff}
+header p{color:#c5cbe0;max-width:68ch;margin:12px 0 0}
+header h1{font-size:clamp(32px,5vw,48px)}
+.pick{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pick span.l{font-weight:600;margin-right:4px;width:100%}
+.pb{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #3a3f4d;background:#12141a;color:#fff;cursor:pointer;text-align:left}
+.pb[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.go{min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:var(--green);color:#fff;font-weight:700;cursor:pointer}
+.go:disabled{background:#2a2e38;color:#8a90a0;cursor:not-allowed}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:14px;color:#c5cbe0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+</style>
+<header class="band"><div class="wrap">
+  <h1>The Work Order flow, step by step</h1>
+  <p>Every way a work order gets made, sent, reported and paid. Click any box to see what happens, which tools are involved, who owns the data, and what to do by hand if an automation breaks.</p>
+  <div class="pick" id="pick"><span class="l">1. How was this work order created?</span></div>
+  <div class="pick"><button class="go" id="go" disabled>2. Pick a start above, then walk through it</button></div>
+  <div class="legend">
+    <span><i style="background:var(--blue)"></i>Start</span><span><i style="background:var(--lb)"></i>Automation (n8n)</span><span><i style="background:#fff"></i>Person does it</span><span><i style="background:var(--green)"></i>Form</span><span><i style="background:#f0b44c"></i>Decision</span><span><i style="background:#8a90a0"></i>Output sent</span>
+    <span class="chip c-inf">Inferred: confirm</span><span class="chip c-need">Needs info</span>
+  </div>
+</div></header>
+
+<style>
+#flow{position:relative;display:grid;grid-template-columns:118px repeat(5,minmax(0,1fr));gap:40px 16px;padding:8px 0}
+#edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.ph{grid-column:1/-1;grid-row:var(--r1)/var(--r2);margin:-14px -12px;border-radius:14px;background:var(--band);border:1.5px solid var(--line);padding:14px 12px;z-index:0}
+.ph:nth-of-type(even){background:transparent}.lg{display:flex;flex-direction:column;align-items:stretch}.lg-s{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);font-size:15px}.lg-s.sm{font-size:14px;margin-top:6px}.lg-ar{text-align:center;color:var(--mut);line-height:1.6}.lg-if{border:2px solid light-dark(#e6b450,#8a6a2a);background:light-dark(#fff8e8,#231d10);border-radius:10px;padding:8px 10px}.lg-q{font-weight:700;font-size:15px}.lg-br{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.lg-b{flex:1 1 140px;min-width:0}.lg-l{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--mut)}.lg-go{font-size:14px;color:var(--mut);margin-top:6px}
+#logicview{position:fixed;top:0;bottom:0;left:0;right:min(480px,100vw);z-index:21;background:var(--bg);overflow:auto;padding:28px 40px;display:none}#logicview.on{display:block}#logicview h3{font-family:Figtree;font-size:24px;margin:0 0 18px}#logicview .lg{max-width:900px;margin:0 auto}@media(max-width:760px){#logicview{display:none!important}}
+#logicview .lf{position:relative;width:max-content;min-width:100%;display:flex;flex-direction:column;align-items:center;gap:44px;padding-bottom:40px}.lf-svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.lf-svg path.e{fill:none;stroke:var(--line);stroke-width:2}.lf-svg text{font-size:13px;font-weight:600;fill:var(--mut)}.lf-it{display:flex;flex-direction:column;align-items:center;gap:44px;width:100%}.lf-row{display:flex;gap:28px;justify-content:center;align-items:flex-start;width:max-content;max-width:none}.lf-br{display:flex;flex-direction:column;align-items:center;gap:30px;flex:0 0 auto;min-width:190px}.lf-br .lf-it{gap:30px}.lf-box{position:relative;z-index:1;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;width:max-content;min-width:170px;max-width:240px;text-align:center}.lf-dec{border:2px dashed #f0b44c;font-weight:700}.lf-end{border-color:light-dark(#e08a8a,#a0484f);color:light-dark(#a33,#f2b8b8)}.lf-go{color:var(--mut);font-size:13px;border-style:dashed}
+.autobox{grid-column:2/4;grid-row:1/4;margin:-10px;border:2px dashed light-dark(#e08a8a,#a0484f);border-radius:16px;background:light-dark(#fdf3f3,#2a1518);z-index:1;pointer-events:none}
+.ph b{font-family:Figtree;font-size:34px;line-height:1;color:var(--blue);display:block}
+.ph span{font-weight:600;font-size:14px;display:block;max-width:96px}
+.nd{grid-column:calc(var(--c) + 1)/span var(--s);grid-row:var(--r);z-index:2;position:relative;cursor:pointer;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:76px;transition:opacity .25s,box-shadow .25s,transform .25s}
+.nd:hover{box-shadow:0 4px 18px rgba(0,0,0,.12);transform:translateY(-1px)}
+.nd .k{font-size:13px;font-weight:600;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.nd h3{font-size:16px;margin-top:3px;font-weight:700}
+.nd .w{font-size:13px;color:var(--mut);margin-top:3px}
+.nd .nx{display:none;font-size:13px;color:var(--mut);margin-top:4px}
+.t-start{border-color:var(--blue);background:var(--tint)}.t-auto{background:light-dark(#fdecec,#3a1c1f);border:2px solid light-dark(#f2b8b8,#7a3a3f)}
+.t-form{border-color:var(--green);background:var(--gt)}.t-decision{border-color:#f0b44c;border-style:dashed}.t-output{border-color:#8a90a0}.t-end{background:#030303;color:#fff;border-color:#030303}.t-end .k,.t-end .w{color:#c5cbe0}
+.rk{color:var(--red);font-weight:600}
+.dim .nd{opacity:.28}.dim .nd.on{opacity:1}
+.nd.now{box-shadow:0 0 0 4px var(--blue);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(62,99,221,.25)}}
+.e{fill:none;stroke:var(--line);stroke-width:2}.e.on{stroke:var(--blue);stroke-width:2.5}
+.el{font:600 12px Inter;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.dim .e{opacity:.35}.dim .e.on{opacity:1}
+@media(max-width:760px){.autobox{display:none}#flow{grid-template-columns:1fr;gap:10px}#edges{display:none}.ph,.nd{grid-column:1!important;grid-row:auto!important}.ph{margin:18px 0 0;background:none;border:0;padding:0;display:flex;gap:10px;align-items:baseline}.ph span{max-width:none;font-size:18px}.nd .nx{display:block}}
+</style>
+<section class="band" style="padding-top:28px"><div class="wrap">
+  <div id="flow"><svg id="edges" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa2b4"/></marker><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3E63DD"/></marker></defs></svg></div>
+  <p style="font-size:14px;color:var(--mut);margin-top:22px">Built from the Work Order Tools Doc and the Airtable base (Work Orders, Work Order Summary, Work Order Cost, Contact, MachineConfigRules). Anything marked <span class="chip c-inf">Inferred: confirm</span> is my best guess, not a documented fact.</p>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:14px}
+.fl{list-style:none;padding:0;margin:0}.fl li{padding:10px 0;border-bottom:1px solid var(--line)}
+.fl button{background:none;border:0;padding:0;color:var(--blue);font-weight:600;cursor:pointer;text-align:left;min-height:28px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut)}
+</style>
+<section class="band" style="background:var(--band)"><div class="wrap two">
+  <div><h2>Where it usually breaks</h2><ul class="fl" id="brk"></ul></div>
+  <div><h2>Conflicts in the source doc</h2><p style="color:var(--mut);margin-top:0">These disagree with each other. Some are exact names an automation depends on, so fix them first.</p><ul class="fl" id="cfl"></ul></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Systems and accounts</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>System</th><th>Job in this flow</th><th>Connects to</th><th>Status</th></tr></thead><tbody id="sys"></tbody></table></div>
+  <p style="font-size:14px;color:var(--mut)">Source: <a href="https://docs.google.com/document/d/1iPKjqFJ1pvulAF5ikwxsuMscq01s-MEZmcU92uy9F7w/edit">Work Order Tools Doc</a></p>
+</div></section>
+
+<style>
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--bg);z-index:21;border-left:1px solid var(--line);transform:translateX(105%);transition:transform .28s;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.18)}
+#panel.open{transform:none}body.po #scrim{display:block}
+@media(max-width:760px){#panel{top:auto;height:88vh;width:100vw;border-left:0;border-right:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(105%)}}
+.ph2{padding:16px 18px 10px;border-bottom:1px solid var(--line)}
+.ph2 .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.x{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;font-size:20px}
+.ph2 h2{font-size:26px;margin:6px 0 4px}
+.wk{display:flex;align-items:center;gap:8px;margin-top:10px}.wk button{min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}.wk .nb{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bar{height:6px;border-radius:9px;background:var(--line);flex:1;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+.tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}.tabs button{min-height:40px;padding:6px 12px;border:0;border-radius:8px;background:none;cursor:pointer;font-weight:600;color:var(--mut);white-space:nowrap}.tabs button[aria-selected=true]{background:var(--tint);color:var(--blue)}
+.pb2{padding:14px 18px 40px;overflow-y:auto;flex:1}
+.pb2 h4{font:700 15px Figtree,Inter,sans-serif;margin:18px 0 6px}.pb2 h4:first-child{margin-top:0}
+.pb2 ol,.pb2 ul{padding-left:22px;margin:0}.pb2 li{margin:5px 0}
+.tl{list-style:none;padding:0!important}.tl li{padding:8px 0;border-bottom:1px solid var(--line)}.tl b{display:inline}
+.tp{position:relative;margin-top:8px}.tp pre{background:var(--band);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;white-space:pre-wrap;margin:0}
+.cp{position:absolute;top:6px;right:6px;min-height:32px;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px}
+.own{background:var(--band);border-radius:10px;padding:10px 12px}
+</style>
+<div id="scrim"></div><div id="logicview" aria-label="Automation logic"></div>
+<aside id="panel" aria-label="Step details" aria-hidden="true">
+  <div class="ph2"><div class="top"><span id="pk" class="chip c-doc"></span><button class="x" id="xb" aria-label="Close">×</button></div>
+  <h2 id="pt"></h2><div id="pw" style="color:var(--mut);font-size:15px"></div><div id="ps" style="margin-top:6px"></div>
+  <div class="wk" id="wk" hidden><button id="pv">Back</button><div class="bar"><i id="pg"></i></div><span id="pn" style="font-size:13px;white-space:nowrap"></span><button class="nb" id="nx">Next</button></div>
+  <div class="tabs" role="tablist" id="tabs"></div></div>
+  <div class="pb2" id="pbody"></div>
+</aside>
+
+<script>
+{
+const L={
+ n8nI:['n8n: Intercom → WO + CS-Eng Triage','https://trajektsports.app.n8n.cloud/workflow/Cnt1aK8cmRerUG6P'],
+ sla:['n8n node 5: Flag high-risk customers (SLA)','https://trajektsports.app.n8n.cloud/workflow/Cnt1aK8cmRerUG6P/cseng-sl'],
+ n8nB:['n8n: Tech Brief – Fillout → Airtable','https://trajektsports.app.n8n.cloud/workflow/DWkwpl7jiiV1eNCB'],
+ n8nS:['n8n: WO Summary → Completeness + Machine Config','https://trajektsports.app.n8n.cloud/workflow/FiNp10P83HP64GnH'],
+ n8nV:['n8n: WO Invoice → Financials + Invoice Email','https://trajektsports.app.n8n.cloud/workflow/oXPbNhZuDbb1vmvo'],
+ inbox:['Intercom inbox','https://app.intercom.com/a/inbox/tas54ol3/inbox/'],
+ hub:['Intercom Dev Hub (webhook settings)','https://app.intercom.com/a/apps/tas54ol3/developer-hub/app-packages/191191/basic-info'],
+ woF:['Work Order Form (Fillout)','https://trajektsports.fillout.com/work-order-form'],
+ woF2:['Work Order Form (second link in doc)','https://form.fillout.com/t/17jADgBQK1us'],
+ live:['Airtable: Live Work Order view','https://airtable.com/appAqIfICwLXNquzF/pag0tGBSqAfdo1Wkt'],
+ wos:['Airtable: Work Orders','https://airtable.com/appAqIfICwLXNquzF/page6BJWbrdW8a5Rm'],
+ inv:['Airtable: Inventory','https://airtable.com/appAqIfICwLXNquzF/pagUd17wFn3KOPnuI'],
+ cfg:['Airtable: Machines Config','https://airtable.com/appAqIfICwLXNquzF/pagwRLDGHQTNuja0p'],
+ cal:['Tech Visits calendar','https://calendar.google.com/calendar/u/2?cid=Y19hOTY4ODFmODQ2ZGM3ODgzMTNlOTU0YzUyZGExMDUxOWI2YTYxNzQ4ZDE4YzU0NWU4ZGZlNTdiN2FmZDRhN2Y4QGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20'],
+ rep:['Repeatability test guide','https://drive.google.com/file/d/1Kd7BIctbPzWRrhBkCXa-qwFU0FSeFvGH/view?usp=sharing'],
+ whl:['Wheel photo guide','https://docs.google.com/document/d/17niNJ1PMvzUCBwjP0SoH-ZQJoVMedyxUfCPPXBMlqEc/edit?tab=t.0'],
+ app:['Trajekt Sports App','https://trajektsports.app/'],
+ sumF:['Work Order Summary Form (Fillout)','https://trajektsports.fillout.com/work-order-summary'],
+ sumZ:['Summary form editor (Zite)','https://app.zite.com/editor/vsaEhz3Viwus/edit'],
+ invF:['Work Order Invoice Form (Fillout)','https://trajektsports.fillout.com/t/r6faMuYfsius'],
+ invZ:['Invoice form editor (Zite)','https://app.zite.com/editor/r6faMuYfsius/edit'],
+ tmpl:['Technician Invoice Template (Doc)','https://docs.google.com/document/d/1fg7GD-xWYeNLbVkX7UY8fdKeTTR1tLah/edit?usp=sharing&ouid=111558740877026113059&rtpof=true&sd=true'],
+ sheet:['Invoice Tracking Sheet','https://docs.google.com/spreadsheets/d/1SfXVs0ZBlUTEgarOCtIahcyXB-Kre369ar-9SU7ObQs/edit?gid=0#gid=0'],
+ rOps:['Retool: Ops Dashboard (work orders)','https://trajektsports--trajekt-ops.retool.app/work-orders'],
+ rHealth:['Retool: Customer Health Dashboard','https://trajektsports--finance-dashboard.retool.app/revenue'],
+ rInt:['Retool: Ops Internal Dashboard','https://trajektsports--internal-ops.retool.app/overview']
+};
+const T={
+asana:`@[Service Engineer], please provide a list of required information for booking this tech visit. Ticket key information:
+1. Urgency (High = Cannot Fire, Low = Can Fire): [High / Low]
+2. Arc ID: [Arc###]
+3. Customer: [Customer]
+4. Submodule: [e.g. Trajekt Vision]
+5. Summary: [What is wrong]
+6. Failure Mode: [e.g. Hardware Issue]
+
+Information needed from a Service Engineer:
+1. Confirm scope of visit
+2. Confirm parts & additional tools to send
+3. Confirm SME`,
+esc:`A ticket has been triaged from Customer Support to Engineering.
+
+SERVICE LEVEL AGREEMENT (SLA) DETAILS
+SLA Category: [ ]
+Key Customer: [YES / NO]
+Additional Notes: [ ]
+
+TICKET INFORMATION
+Department: @eng-triage
+Machine Lowered?: [YES / NO]
+Urgency (Can Machine Fire?): [High / Low]
+Summary: [ ]
+Intercom Ticket Link: [link]
+---------------------------------------------------------------
+USER INFORMATION
+Arc ID: [Arc###]
+Facility Type: [ ]
+Machine Nickname: [ ]
+Customer: [ ]
+User: [ ]
+Machine Status: https://trajektsports.app/admin-portal/machines?machineID=[Arc###]
+
+A summary of events is available in the ticket.
+Ensure all ticket fields are added for proper diagnosis, summarize the solution in eng-resolution-steps, and action any other follow ups before resolving. Do not reassign.`,
+brief:`Hello [Technician],
+Please see the attached brief for your [Customer] site visit.
+
+Arrival Date and Time:
+Address:
+Customer Contact:
+Customer Contact Phone:
+Arc Serial Number:
+Arc Hardware (HW) Model:
+Work Order ID:
+Tracking Device:
+
+TRAJEKT PERSONNEL
+Your Trajekt points of contact are: [Engineer POC], [Logistics POC]
+Please contact them via Slack or phone before getting started.
+
+GENERAL SCOPE OF WORK
+Please complete all steps in the priority order below, and check in with your Trajekt point(s) of contact after each task.
+Notes:
+
+Repeatability Test Required: [Yes/No]. If required, follow the repeatability guide.
+Reset Training Data Required: [Yes/No]. If required, reset the machine's Training Data once the job is complete. Confirm with your Trajekt point of contact and note it in your Technician Summary.
+
+Primary Tools Required:
+Parts Required (shipped to the facility by Trajekt):
+Are Parts to be Returned to Trajekt?:
+
+TRAJEKT WEB APP LOGIN
+Log in to the Trajekt Sports App with your Trajekt-provided login. No login? Contact Claire Warren (cc'ed). Double check you are connected to the machine listed in this brief.
+
+MANDATORY RECORDS
+1. Wheels: take photos of the wheels and include them in your technician summary (see wheel photo guide).
+2. Lane Measurements: measure from the back tip of home plate to the front of the track. Log it in "Steps Completed" in your Technician Summary.
+
+MAINTENANCE REPORT
+A Maintenance Report must be submitted for all site visits: [Maintenance form link]
+
+REPORTING AND INVOICING
+Complete your visit summary: [Work Order Summary link] (WO # pre-filled)
+Then submit your invoice: [Invoice link] (WO # pre-filled). All invoices are paid within Net 30 days of submission.
+
+Questions? Reach out to Trajekt Customer Support before the day of your site visit.
+Thank you,
+Trajekt Customer Support`,
+slack:`A site visit has been scheduled for the following machine:
+
+_Service Details:_
+*Work Order ID:*
+*Arc ID:*
+*Hardware Year:*
+*Tracking Device:*
+*Scope of Work:*
+_Please complete all steps in the following priority order, and check in with your Trajekt point of contact after each task._
+_Scope Notes:_
+*Date of Service:*
+*Trajekt Logistics POC:*
+*Trajekt Engineer POC:*
+*Customer:*
+*Facility:*
+
+_Work Instructions:_
+*Technician:*
+_For Technicians:_
+*Link to Work Order Summary:*
+*Link to Work Order Invoice:*
+*Link to Maintenance Form:*
+_For Trajekt Personnel:_
+*Link to Work Order:*`,
+maint:`A site visit has been scheduled for the following machine:
+
+_Service Details:_
+*Work Order ID:*
+*Arc ID:*
+*Hardware Year:*
+*Tracking Device:*
+*Scope of Work:*
+_Please complete all steps in the following priority order, and check in with your Trajekt point of contact after each task._
+_Scope Notes:_
+*Date of Service:*
+*Trajekt Logistics POC:*
+*Trajekt Engineer POC:*
+*Customer:*
+*Facility:*`,
+inv:`Hello,
+
+Please see the invoice submission summary for - WO# [ ].
+
+DETAILS
+Invoice #:
+Customer:
+Arc ID:
+Work Order Type:
+Visit Start:
+Visit End:
+
+WAGES
+Labour Costs: (Labour Hours: )
+Land Travel Costs Time: (Land Travel Hours: )
+Air Travel Costs - In Air + Layover: (Air Travel Hours: , Layover Hours: )
+
+EXPENSES
+Land Travel Expenses:
+Air Travel Costs (flights):
+Accommodation Costs: (Nights: )
+Meals Costs:
+Tooling:
+Misc/Other:
+
+Wages:
+Expenses:
+____________________________________________________
+Invoice Total:
+
+Your invoice will be validated by Trajekt prior to payment. All invoices are paid within net 30 days of submission.`
+};
+// Text prefixes: "~" = inferred (confirm), "?" = needs info. Tool status: conn | hard | risk. Owner src: doc | sug | none.
+const N={
+e_tech:{hide:1,t:'start',r:1,c:1,s:1,title:'Ticket set to "Tech Required"',who:'CS agent (Intercom)',sum:'The only state that leads to a work order. It does NOT create the work order. It makes an Asana task that tells Ops to fill the Work Order Form. It can be set directly. A ticket does not have to be escalated first.',
+ steps:['Work the problem with the customer in Intercom first.','If it can\'t be fixed remotely, set the ticket state to "Tech Required". You can do this straight away. Escalating first is not required.','Fill in every ticket field: Arc ID, customer, submodule, summary, failure mode, and "Can the machine fire?". The automation copies these into Asana.','Done. The automation takes over from here.'],
+ man:['If the automation is down, still set the state. Then follow the manual steps on the next box.'],
+ tools:[['Intercom ticket states','hard','The automation listens for exact state names. Renaming a state in Intercom stops it.'],['Intercom webhook → n8n','conn','Sends the state and ticket ID the moment it changes.']],
+ own:['CS agent on the ticket','All ticket fields filled in and correct.','sug'],
+ train:[L.inbox,'?No training video yet: add link'],
+ fail:['Ticket fields left blank, so the Asana task has no Arc ID or urgency.','State renamed in Intercom, so nothing fires.','~Webhook turned off or app token expired in Intercom Dev Hub.'],
+ exc:['?One ticket covers two machines (e.g. Arc88 and Arc48). One work order or two?','?Machine already has an open work order. Add to it or make a new one?']},
+e_esc:{hide:1,t:'start',r:1,c:2,s:1,title:'Ticket set to "Escalated"',who:'CS agent (Intercom)',sum:'The problem needs Engineering. Escalating does NOT start a work order. Only "Tech Required" does.',
+ steps:['Set the ticket state to "Escalated".','Fill in every field, including "Machine lowered?" and "Can the machine fire?".','The automation posts an alert in #cs-escalation and tags @eng-triage.','If Engineering decides a tech must go, the ticket must be changed to "Tech Required". That change starts the work order chain (back to the first box).'],
+ man:['If the automation is down, use the #cs-escalation template on the next box.'],
+ tools:[['Intercom ticket states','hard','Doc uses three names for this state: "Escalated", "Escalation" and "CS Escalation". Confirm the exact one.'],['Slack #cs-escalation','conn','Alert lands here.']],
+ own:['CS agent on the ticket','Ticket fields complete.','sug'],
+ train:[L.inbox],
+ fail:['State name mismatch (see Conflicts).','Alert gets lost in a busy channel.'],
+ exc:['Engineering fixes it remotely: no work order. Resolve the ticket.','?No response time is written down for Engineering to answer the alert.']},
+e_form:{t:'start',r:4,c:2,s:1,title:'Ops fills the Work Order Form',who:'Ops team member',sum:'The normal way to book any visit. For a customer ticket, Ops fills it from the Asana task. One submit does two things: it CREATES the Work Order record in Airtable and TRIGGERS the Tech Brief automation.',
+ steps:['Open the Work Order Form.','Fill every field: work order type, Arc ID, customer, location, date and time, technician(s), scope, parts, tools, Engineer and Logistics contacts, tracking device, and whether the machine is down.','Submit. Two things happen at once:','Created: Fillout writes the answers as a new Work Order record in Airtable.','Triggered: Fillout sends the submission to the Tech Brief automation, which sends the brief.'],
+ man:['If the form is broken, use "Ops adds the record in Airtable" instead.'],
+ tools:[['Fillout → Airtable','conn','Creates the Work Order record.'],['Fillout → n8n webhook','conn','Triggers the Tech Brief automation.']],
+ own:['Ops person booking the visit','Every field on the record is right.','doc'],
+ train:[L.woF,L.woF2],
+ fail:['Wrong technician picked.','Tech\'s Contact row is missing email or Slack ID, so no email or no Slack invite.'],
+ exc:['?Doc lists two different links for this form. Same form or two forms?']},
+e_air:{t:'start',r:4,c:3,s:1,title:'Ops adds the record in Airtable',who:'Ops team member',sum:'Creating the record here does NOT send anything. The "Trigger Tech-Brief Flow" button is what triggers the automation.',
+ steps:['Open the Live Work Order view in Airtable.','Press "Add record" and fill every field. This only creates the record.','Press "Trigger Tech-Brief Flow". This triggers the automation.'],
+ man:['This is also the first manual step when the Tech Brief automation is down. Make the record, then follow the manual steps on "n8n: Tech Brief".'],
+ tools:[['Airtable interface button','conn','"Trigger Tech-Brief Flow" starts the same n8n workflow as the form.']],
+ own:['Ops person booking the visit','Every field on the record is right.','doc'],
+ train:[L.live,L.wos],
+ fail:['~Button pressed before fields are filled, so the brief goes out with blanks.','~Button pressed twice, so the tech gets two emails and two calendar events.'],
+ exc:[]},
+e_sale:{t:'start',r:4,c:4,s:1,title:'New Sale Alert (installs)',who:'Sales alert form → n8n',sum:'When a sale is logged, the New Sale Alert automation makes the contract, the work order and the install.',
+ steps:['Sales submits the sales alert form.','The automation creates the Contract, Install and Work Order records.','~Ops completes the work order (tech, date, scope) and sends the brief.'],
+ man:['If it fails, Ops makes the work order with the form or in Airtable.'],
+ tools:[['n8n New Sale Alert','risk','Was in testing and moving to production in Nov 2026. Confirm it is live.']],
+ own:['Not named','','none'],
+ train:['?No guide yet: add link'],
+ fail:['Running test forms instead of production forms.'],
+ exc:['?Does it start the Tech Brief, or wait for Ops?','?Which fields does Ops still need to fill?']},
+a_intercom:{logic:[["s", "Start: Intercom sends a ticket event"], ["if", "What kind of event?", [["State changed", ["Read the full ticket", ["if", "Is the state \"Technician Required\"?", [["Yes", ["Find the machine in Airtable by Arc ID", "Read the customer contact", "Create the Asana task (Fleet Service + CS/Ops, assigned to Alyssa)", "Add the pre-filled Work Order Form link to the task", "End: Ops fills the form"]], ["No", ["End: nothing happens"]]]]]], ["Team assigned", ["Read the full ticket and the customer contact", ["if", "Eng-Triage team, customer ticket, not resolved?", [["Yes", [["if", "High-risk customer? (Phillies, Yankees, Dodgers, Padres)", [["Yes", ["Add pings for Neil, Adam and Al"]], ["No", []]]], "Post the alert in #cs-escalation", "Write Arc ID, Department and the alert link on the ticket", "End"]], ["No", ["End: nothing happens"]]]]]], ["Anything else", ["End: ignored"]]]]],t:'auto',r:2,c:1,s:4,title:'Intercom ticket automation',who:'Automatic',sum:'One box for the whole ticket side: the ticket states, the n8n automation, Engineering triage and the Asana task. Click to see how it decides.',
+ steps:['Intercom sends the new state and the ticket ID.','The automation checks: is it one of the two states it listens for? Other states are ignored.','"Tech Required": makes an Asana task on the FS and OPS boards and tags the Fleet Service Manager and Service Engineer.','"Escalated": checks the customer\'s contract SLA, flags high-risk customers, and posts an alert in #cs-escalation.'],
+ man:['In Intercom, find every ticket set to "Tech Required" or "Escalated" since the automation stopped.','"Tech Required": make an Asana task in "Service Requests - Triaged to CS/OPS" and OPS. Tag the Fleet Service Manager. Paste the Asana template.','"Escalated": check the SLA logic in node 5 of the workflow. Post the #cs-escalation template.'],tpl:['asana','esc'],
+ tools:[['Intercom webhook (Dev Hub app)','conn','Real-time trigger.'],['Asana','conn','Task goes to FS and OPS boards.'],['Slack','conn','#cs-escalation alert.'],['High-risk customer list (node 5)','hard','~Likely a fixed list inside the node. Head of CS decides who is high risk.'],['People tagged in the Asana task','hard','~Names (e.g. Ben Friesen in the template) break when people change roles.']],
+ own:['Head of CS','Who counts as a high-risk customer.','doc'],own2:['Not named','Keeping this workflow running.','none'],
+ train:[L.n8nI,L.sla,L.hub],
+ fail:['Webhook stops: no Asana task and no alert, and nobody is told.','Tagged person has left.','~Asana project renamed or moved.'],
+ exc:['?Ticket goes "Escalated" then "Tech Required". Two alerts is expected?','?Ticket reopened and set to "Tech Required" again. Does it make a duplicate Asana task?']},
+t_esc:{hide:1,t:'human',r:3,c:1,s:1,title:'Engineering triage',who:'Engineering (@eng-triage)',sum:'Engineering diagnoses the problem from the alert.',
+ steps:['Read the alert in #cs-escalation. Open the Intercom link and the Machine Status link.','Diagnose with CS and the customer.','Write the fix in eng-resolution-steps. Do not reassign.','If someone must go on site, change the ticket state to "Tech Required". This runs the automation again and starts the work order chain.'],
+ man:['No automation here. Same steps.'],
+ tools:[['Slack @eng-triage group','conn','Tagged in the alert.']],
+ own:['Engineer on triage','Ticket fields and eng-resolution-steps are filled in.','doc'],
+ train:[L.inbox],
+ fail:['Alert missed.','Fix not written down, so the next person starts over.','Tech needed but the ticket stays "Escalated", so no Asana task or work order is ever made.'],
+ exc:['Fixed remotely: the path ends here.']},
+t_asana:{hide:1,t:'human',r:3,c:2,s:1,title:'Asana: confirm scope, parts and people',who:'Service Engineer + Fleet Service Manager',sum:'The Asana task is the request to Ops. Engineering says what the tech must do and what to ship. Ops then fills the Work Order Form.',
+ steps:['Service Engineer reads the Asana task.','Confirms: 1. scope of the visit, 2. parts and extra tools to send, 3. the SME (expert) for the job.','~Fleet Service picks the technician and the date.','Ops uses these answers to fill the Work Order Form (next box). The form creates the work order. Paste the Asana link into WorkOrderAsanaURL and the ticket link into WorkOrderIntercomTicket.'],
+ man:['No automation here. If the task was never made, make it by hand (see the box above).'],
+ tools:[['Asana','conn','Task holds the answers.'],['Airtable Scope table','conn','Scopes are picked from here. Owned by Fleet Service.']],
+ own:['Service Engineer','Scope, parts and SME are right.','doc'],own2:['Fleet Service','Scope documents in the Scope table.','doc'],
+ train:[L.inv],
+ fail:['Task sits with no answer, so the visit is late.','Scope needed is not in the Scope table yet.'],
+ exc:['?Part is out of stock. Who orders it and who tells the customer?','?Machine cannot fire (High urgency). Is there a faster booking rule?']},
+b_record:{t:'human',r:5,c:2,s:3,title:'Work Order record in Airtable',who:'Ops team member',sum:'This record is the single source of truth for the visit. It is created by the form or by hand. Creating it alone sends nothing: only the form submit or the "Trigger Tech-Brief Flow" button triggers the brief.',
+ steps:['Check the record has: type, Arc ID, customer, location, requested start date and time, technician(s), scope, scope notes, parts, tools, Engineer and Logistics contacts, customer contact, tracking device.','Machine down? Tick "Machine Not Operable" and set the Downtime Start date.','Came from a ticket? Add the Asana and Intercom links.','Check each technician\'s Contact row has an email, Slack ID and rates.'],
+ man:['On the Work Orders table, press "Add record". Fill all the fields above.'],
+ tools:[['Airtable Work Orders table','conn','Every later step reads this record.'],['Contact table','conn','Email, Slack ID and pay rates for each person.']],
+ own:['Ops person booking the visit','Record is complete and correct.','doc'],own2:['Not named','Contact rows (email, Slack ID, rates) are up to date.','none'],
+ train:[L.live,L.wos,L.cfg],
+ fail:['Duplicate work order for the same visit.','Downtime Start missing, so downtime hours are wrong.','Wrong number of technicians listed. Later, the "all summaries in" check never passes.'],
+ exc:['?"3rd Party Vendor" technicians: do they get the same brief, summary and invoice forms?','Trajekt staff going instead of a contractor: different pay rates apply.','?Visit covers more than one machine: one work order per machine?']},
+a_brief:{logic:[["s", "Start: Work Order Form submit, \"Trigger Tech-Brief Flow\" button, or \"Send Update Brief Email\" button"], ["if", "Is it the \"Send Update Brief Email\" button?", [["Yes", ["Read the work order", "Reply in the brief email thread with the changes", "Post the change in the work order Slack channel", "Date moved? Move the calendar invite", "End"]], ["No", []]]], ["s", "Wait for the form row. Read machine, facility, customer, techs, POCs, scope and parts."], ["if", "Is a required field blank?", [["Yes", ["Post what is missing in #work-order", "Stop. Nothing is sent."]], ["No", []]]], ["if", "What type of visit?", [["Service / PM", ["Service / PM brief email", "1 calendar event"]], ["Install / Re-Assembly", ["Install brief email", "Day 1 + Day 2 events"]], ["Disassembly", ["Disassembly brief email", "1 calendar event"]]]], ["s", "Create the work order Slack channel. Invite techs and POCs. Post the details."], ["if", "Out-of-box work order?", [["Yes", ["Add the checklist canvas and pin it"]], ["No", []]]], ["if", "Live run (not a test)?", [["Yes", ["Post the summary in #maintenance"]], ["No", []]]], ["if", "Red Sox?", [["Yes", ["Email the Red Sox site notification"]], ["No", []]]], ["if", "Machine reported down?", [["Yes", ["Set the machine to Down in Airtable"]], ["No", []]]], ["if", "Intercom or Asana links on the form?", [["Yes", ["Save them on the work order"]], ["No", []]]], ["if", "Has stock already moved for this work order?", [["Yes", ["Skip"]], ["No", ["Lower each part's stock", "Write a Movement Log", "Post in #inventory-alerts"]]]], ["s", "Look up shots fired and ball type. Stamp them on the work order. (Broken since Nov 23.)"]],t:'auto',r:6,c:2,s:3,title:'n8n: Tech Brief',who:'Automatic',sum:'Sends the brief to the tech, posts to Slack and books the calendar.',
+ steps:['Start: Three ways: the Work Order Form submit, the "Trigger Tech-Brief Flow" button, or the "Send Update Brief Email" button (update mode, see the box below).','Find the record: Waits for Fillout to write the Work Order row, then finds it by the submission.','Collect the facts: Reads the machine, facility, customer, technician(s), Trajekt contacts (POCs), scope guides (SOPs) and part lines from Airtable.','Work out the visit time: Shows the arrival time in the facility\'s own time zone (EDT, PDT, JST and so on).','Check required fields: If a required field is blank (for example a tech with no email), the brief STOPS. Nothing is sent. An alert goes to #work-order with what is missing.','Email the brief: One template per type: Service / PM, Install / Re-Assembly, or Disassembly. Goes to every technician. CC = Fleet Service, Operations and every Trajekt POC. Saves the Gmail ID in WorkOrderBriefEmailID.','Make the Slack channel: Creates wo{number}-{arc}-{type}-{customer} (for example wo897-arc72-sr-sd). Invites the techs, the POCs and the fixed team list. Posts the work order details. Saves the channel on the work order.','Out-of-box checklist: If the WO is flagged out-of-box, adds a checklist canvas to the channel and pins it.','Post to #maintenance: A short service summary (live runs only).','Book the calendar: Installs get a Day 1 and a Day 2 event. Service, PM and Disassembly get one event. Logistics POCs are guests.','Red Sox only: Sends the Red Sox site notification email.','Machine down: If the form says the machine is down, sets the machine to Down in Airtable.','Save the ticket links: Saves the Intercom and Asana links on the work order.','Take parts off stock: Once per work order: lowers each part\'s stock count, writes a Movement Log and posts each change in #inventory-alerts.','Shots fired: Looks up the machine\'s fires and ball type and stamps them on the work order. (Not working since Nov 23: the server login is refused.)'],
+ man:['Make sure the record exists (box above).','Email the tech with the brief template. CC Fleet Service and Operations.','Post the Slack template in the work order\'s Slack channel.','Post the short summary in #maintenance.','Create an event on the Tech Visits calendar.','Note: WorkOrderBriefEmailID is filled only by the automation. Do not type it in. Later update emails will not thread, so send updates by hand too.'],tpl:['brief','slack','maint'],
+ tools:[['n8n workflow','conn','See the n8n documentation on the workflow page for how it works.'],['Gmail','conn','?Which Google account sends the brief?'],['Slack','conn','Per-work-order channel and #maintenance.'],['Google Calendar: Tech Visits','conn','One event per visit.'],['Live vs test mode','risk','Test runs send no email and no invites, and never write WorkOrderBriefEmailID.'],['Missing-data check','conn','Stops the brief when a required field is blank. Alert in #work-order.'],['Bastion fires lookup','risk','Shots fired, ball type and tracking device not stamped since Nov 23 (server login refused).'],['Contact Slack ID','hard','Blank Slack ID = person not invited.'],['Names in the email template','hard','Claire Warren is named as the login contact.']],
+ own:['Not named','Keeping this workflow and its email template up to date.','none'],
+ train:[L.n8nB,L.cal],
+ fail:['Left in test mode, so nothing goes out. Check WorkOrderBriefEmailID is filled.','Brief blocked by a blank required field. Check #work-order, fill the field, press the button.','An Airtable column renamed, so a step reads blank or stops (stock steps alert in #inventory-alerts).','Blank Slack ID, so the tech is not in the channel.','~Google sign-in for Gmail or Calendar expires.'],
+ exc:['Date or time changes: update the record and press "Send Update Brief Email".','?Technician swapped: does the update add the new tech to the email and Slack?','?Visit cancelled: how do you cancel the calendar event and the work order?']},
+o_email:{t:'output',r:7,c:2,s:1,title:'Brief email to tech',who:'Sent by Tech Brief',sum:'Everything the tech needs before they arrive.',
+ steps:['Arrival date and time, address, customer contact.','Arc serial number, hardware model, work order ID, tracking device.','Trajekt contacts to check in with.','Scope in priority order, plus: repeatability test? reset training data?','Tools, parts shipped by Trajekt, parts to return.','App login, mandatory records (wheel photos, lane measurement).','Links to the Maintenance, Summary and Invoice forms (WO # pre-filled). Paid Net 30.'],
+ man:['Use the brief template on the Tech Brief box.'],
+ tools:[['Gmail thread','conn','Updates reply into this thread.']],
+ own:['Ops person booking the visit','Check the email went out (WorkOrderBriefEmailID is filled).','sug'],
+ train:[L.rep,L.whl,L.app],
+ fail:['Form links missing or wrong, so the tech can\'t report.'],exc:[]},
+o_slack:{t:'output',r:7,c:3,s:1,title:'Slack posts',who:'Sent by Tech Brief',sum:'The team sees the visit in Slack.',
+ steps:['The work order\'s own Slack channel (saved in WorkOrderSlackChannel) gets the full summary with links for techs and staff.','#maintenance gets a short summary.'],
+ man:['Use the Slack and #maintenance templates on the Tech Brief box.'],
+ tools:[['Slack','conn','People are invited by Slack ID.']],
+ own:['Ops person booking the visit','Right people are in the channel.','sug'],
+ train:[],fail:['Tech not invited (blank Slack ID).'],exc:['?Doc lists "a Slack channel" and #maintenance. Confirm both posts still happen.']},
+o_cal:{t:'output',r:7,c:4,s:1,title:'Tech Visits calendar',who:'Sent by Tech Brief',sum:'One event for the visit date and time.',
+ steps:['Event created at the requested start time.'],man:['Create the event by hand on the Tech Visits calendar.'],
+ tools:[['Google Calendar','conn','Tech Visits calendar.']],
+ own:['Ops person booking the visit','Event matches the record.','sug'],
+ train:[L.cal],fail:['~Date changed in Airtable but the event was not updated.'],exc:[]},
+d_change:{t:'decision',r:8,c:3,s:1,title:'Did anything change before the visit?',who:'Ops team member',sum:'Date, tech, scope or parts changed?',
+ steps:['Yes: update the Airtable record, then press "Send Update Brief Email". This runs the Tech Brief again in update mode.','No: go to the visit.'],
+ man:['If the update button fails: reply in the original email thread, post the change in the work order\'s Slack channel, and edit the calendar event.'],
+ tools:[['"Send Update Brief Email" button','conn','Same Tech Brief workflow.']],
+ own:['Ops person booking the visit','Tech always has the latest info.','sug'],
+ train:[L.live],fail:['Record edited but the button not pressed, so the tech has old info.'],exc:[]},
+v_site:{t:'human',r:9,c:3,s:1,title:'Tech does the visit',who:'Technician(s) on site',sum:'Do the scope, record what you see, keep Trajekt in the loop.',
+ steps:['Contact your Trajekt points of contact before starting.','Log in to the Trajekt app. Check you are on the right machine.','Do the scope in priority order. Check in after each task.','Repeatability test, if required.','Take wheel photos. Measure the lane.','Reset training data, if required. Confirm it with your contact.','Return parts, if asked.'],
+ man:['No automation here.'],
+ tools:[['Trajekt Sports App','conn','Fire pitches and check the machine.']],
+ own:['Technician','Records are taken the right way.','doc'],own2:['Engineer on call','Answers the tech during the visit.','doc'],
+ train:[L.rep,L.whl,L.app,'?No on-site training video yet: add link'],
+ fail:['Tech connected to the wrong machine in the app.','No app login (contact Claire Warren).'],
+ exc:['?Scope can\'t be finished (missing part, extra damage). Who books the follow-up visit?','?Tech finds a new problem. Add to this work order or make a new one?']},
+v_maint:{t:'form',r:10,c:3,s:1,title:'Maintenance Checklist form',who:'One technician per work order',sum:'One checklist per visit. If one tech sends it, the others don\'t have to.',
+ steps:['Fill in the Maintenance Checklist form (launched Aug 24, 2026).','It lands in the Maintenance Submissions table.','An automation copies Result, Failed Checks and Notes onto the work order.'],
+ man:['?If the copy step fails, type Result, Failed Checks and Notes onto the work order. Confirm which automation does this.'],
+ tools:[['Fillout form','conn',''],['Maintenance Submissions → Work Order copy','conn','?Airtable or n8n automation? Not documented.']],
+ own:['Technician','Checklist sent for the right work order.','sug'],
+ train:['?Form link not in the doc: add link'],
+ fail:['Wrong work order picked, so results land on the wrong visit.'],exc:[]},
+f_sum:{t:'form',r:10,c:2,s:1,title:'Tech sends Work Order Summary',who:'Every person who was on site',sum:'What happened on site. Each person sends their own.',
+ steps:['Open the Summary link from the brief (WO # pre-filled).','Pick the scopes you did. Use the exact names.','Add start and end time, notes, parts that need replacing, challenges, customer feedback.','Upload wheel photos, final lane picture, maintenance checklist photos. Add the lane measurement in "Steps Completed". Note if training data was reset.','If the machine was down: answer "Is the machine operable now?".'],
+ man:['If the form is down, collect the same answers by email and type them into the Work Order Summary table.'],
+ tools:[['Summary form','risk','Doc lists it on Fillout and on Zite. Confirm which one is live.']],
+ own:['Technician','Summary is complete and uses the right scopes.','doc'],
+ train:[L.sumF,L.sumZ,L.whl],
+ fail:['Tech doesn\'t send it, so the work order stays open.','Wrong scope picked, so the machine config is updated wrong.'],
+ exc:['Training data reset must be noted here.']},
+f_inv:{t:'form',r:10,c:4,s:1,title:'Tech sends Invoice',who:'Every person who was on site',sum:'Hours and expenses so the tech gets paid.',
+ steps:['Open the Invoice link from the brief (WO # pre-filled).','Enter hours: on site, firing, land travel, air travel, layover. Enter hotel nights.','Enter expenses: hotel, flights, land travel, tools, meals, other. Upload receipts.','People with a Trajekt Ramp card don\'t see the personal-card questions.'],
+ man:['If the form is down, collect the same numbers and receipts by email.'],
+ tools:[['Invoice form','risk','Doc lists it on Fillout and on Zite. Confirm which one is live.']],
+ own:['Technician','Hours and receipts are right.','doc'],
+ train:[L.invF,L.invZ],
+ fail:['Missing receipts.','Hours typed in the wrong box.'],
+ exc:['Paid in CAD vs USD depends on the Contact\'s currency.','Personal-card expenses go in their own fields with their own receipts.']},
+a_sum:{t:'auto',r:11,c:2,s:1,title:'n8n: WO Summary → Completeness + Machine Config',who:'Automatic',sum:'Closes the work order, restarts the machine, updates its config.',
+ steps:['Completeness: if the number of techs equals the number of summaries, mark the work order Completed.','Machine back up: if it was down and the tech says it works, set it Active and fill Downtime Stop (stops the downtime clock).','Machine config: for each scope with a rule in MachineConfigRules, update that field on the Machines table.'],
+ man:['Find the summary record in Airtable.','Did every tech send a summary? Yes: mark the work order Completed. No: leave it.','Was the machine down, and did the tech say it works now? Both yes: set it Active and add the Downtime Stop date. Otherwise leave it down.','Check MachineConfigRules. Did the tech do a scope that has a rule? Yes: update the Machines table the way the rule says.'],
+ tools:[['n8n workflow','conn',''],['MachineConfigRules name match','hard','Scope names must match exactly. Spaces and capitals don\'t matter. A spelling mistake breaks it.']],
+ own:['Not named','MachineConfigRules are complete and spelled right.','none'],own2:['Ops','Work order status is right.','sug'],
+ train:[L.n8nS,L.cfg],
+ fail:['Tech list changed after booking, so the count never matches.','~One tech sends two summaries, so the work order closes too early.','New upgrade has no rule yet, so the Machines table goes stale.'],
+ exc:['Machine still down after the visit: it stays down.','?Who books the follow-up visit when it stays down?']},
+a_inv:{t:'auto',r:11,c:4,s:1,title:'n8n: WO Invoice → Financials + Email',who:'Automatic',sum:'Works out pay, saves costs, emails the tech.',
+ steps:['Looks up the tech\'s pay rates on their Contact row.','Wages: on-site hours × on-site rate. Land travel hours × land rate. (Air hours + layover, max 3 hours) × $20.','Saves a Work Order Cost row.','Emails the tech a summary and a PDF invoice.','Updates the Invoice Tracking Sheet.'],
+ man:['Get the numbers from the Airtable record.','Work out wages with the rates on the tech\'s Contact row. Update the rows in Airtable.','Send the invoice email template.','Make a PDF from the Technician Invoice Template and attach it.','Update the Invoice Tracking Sheet. No access? Ask the Director of Operations.'],tpl:['inv'],
+ tools:[['n8n workflow','conn',''],['Pay rates on Contact','hard','Field techs $50 ($55 for one tech), Trajekt staff $100 on site, air $20 for everyone.'],['Layover cap of 3 hours','hard','~Likely set inside the workflow.'],['Gmail','conn',''],['Invoice Tracking Sheet','risk','Limited access. Ask the Director of Operations.']],
+ own:['Director of Operations','Invoice Tracking Sheet.','doc'],own2:['Not named','Pay rates on Contact rows.','none'],
+ train:[L.n8nV,L.tmpl,L.sheet],
+ fail:['Rate missing on a Contact, so wages show $0.','~Sheet renamed or columns moved, so the update fails.'],
+ exc:['CAD amounts are converted for cost checks.']},
+c_close:{t:'end',r:12,c:3,s:1,title:'Close out and check',who:'Finance, Ops, weekly auditor',sum:'Paid, complete and checked.',
+ steps:['Work order shows Completed (all summaries in).','Finance checks the invoice and ticks WOCostAcknowledged. Paid Net 30.','Weekly Work Order Audit: open work orders past the 3-day grace period, and missing summaries, invoices or maintenance checklists (work orders from Sep 1, 2026 on). Techs get one reminder email each.','Cost check flags: hotel over $200/night, meals over $75/day, flights over $700, driving over $500, tools or other over $100 (USD).','Retool dashboards show cost and downtime.'],
+ man:['Run the audit and cost check by hand from Airtable if the tools are down.'],
+ tools:[['Retool dashboards','conn','Read from Airtable.'],['Claude skills: work-order-audit, tech-reachout, cost-check, scope-check','conn','Read-only checks.']],
+ own:['Chris (audit worksheet)','Weekly audit is done.','doc'],own2:['Finance','Invoice is checked before payment.','doc'],
+ train:[L.rOps,L.rHealth,L.rInt],
+ fail:['Work orders sit open with nobody chasing them.'],
+ exc:['"3rd Party Vendor" techs are not chased in the audit.']}
+};
+const PH=[[1,'Create Work Order',4,6],[2,'Book',6,7],[3,'Brief',7,9],[4,'On site',9,10],[5,'Report',10,12],[6,'Close',12,13]];
+const E=[['a_intercom','e_form','Technician Required: Ops fills the form'],['e_form','b_record'],['e_air','b_record'],['e_sale','b_record'],['b_record','a_brief'],['a_brief','o_email'],['a_brief','o_slack'],['a_brief','o_cal'],['o_email','d_change'],['o_slack','d_change'],['o_cal','d_change'],['d_change','a_brief','Changed: send update','loop'],['d_change','v_site','No changes'],['v_site','v_maint'],['v_site','f_sum'],['v_site','f_inv'],['f_sum','a_sum'],['f_inv','a_inv'],['a_sum','c_close'],['a_inv','c_close'],['v_maint','c_close']];
+const TAIL=['b_record','a_brief','o_email','o_slack','o_cal','d_change','v_site','v_maint','f_sum','a_sum','f_inv','a_inv','c_close'];
+const P=[
+ {id:'p1',n:'Customer ticket (Intercom)',seq:['a_intercom','e_form',...TAIL]},
+ {id:'p3',n:'Ops: Work Order Form',seq:['e_form',...TAIL]},
+ {id:'p4',n:'Ops: Airtable button',seq:['e_air',...TAIL]},
+ {id:'p5',n:'New Sale Alert (install)',seq:['e_sale',...TAIL]},
+ {id:'p6',n:'Automations down: do it by hand',seq:['a_intercom','e_form',...TAIL],manual:true}
+];
+const KIND={start:'Start',auto:'Automation',human:'Person',form:'Form',decision:'Decision',output:'Output',end:'Finish'};
+const ST={conn:'Connected',hard:'Hardcoded',risk:'At risk'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tx=s=>{s=String(s);if(s[0]==='~')return esc(s.slice(1))+' <span class="chip c-inf">Inferred: confirm</span>';if(s[0]==='?')return '<span class="chip c-need">Needs info</span> '+esc(s.slice(1));return esc(s)};
+const lk=l=>Array.isArray(l)?`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`:tx(l);
+const riskN=n=>n.fail.length+n.tools.filter(t=>t[1]==='risk').length+([n.own,n.own2].some(o=>o&&o[2]==='none')?1:0);
+
+const flow=document.getElementById('flow'),svg=document.getElementById('edges');
+const outs=id=>E.filter(e=>e[0]===id&&e[3]!=='loop'&&e[3]!=='loopL').map(e=>N[e[1]].title);
+flow.insertAdjacentHTML('beforeend',PH.map(p=>`<div class="ph${p[4]?' ph-auto':''}" style="--r1:${p[2]};--r2:${p[3]}"><b>${p[0]}</b><span>${p[1]}</span></div>`).join('')+
+ Object.entries(N).filter(([,n])=>!n.hide).sort((a,b)=>a[1].r-b[1].r||a[1].c-b[1].c).map(([id,n])=>{const r=riskN(n);return `<button class="nd t-${n.t}" id="${id}" style="--r:${n.r};--c:${n.c};--s:${n.s}"><div class="k"><span>${KIND[n.t]}</span>${r?`<span class="rk">${r} risk${r>1?'s':''}</span>`:''}</div><h3>${esc(n.title)}</h3><div class="w">${esc(n.who)}</div>${outs(id).length?`<div class="nx">Next: ${esc(outs(id).join(' / '))}</div>`:''}${id==='t_esc'?'<div class="nx">Needs a tech? Back to: Ticket set to "Tech Required"</div>':''}</button>`}).join(''));
+// keep bands before nodes in DOM order on mobile
+PH.forEach((p,i)=>{const band=flow.querySelectorAll('.ph')[i];const first=Object.entries(N).filter(([,n])=>!n.hide&&n.r>=p[2]&&n.r<p[3]).sort((a,b)=>a[1].r-b[1].r||a[1].c-b[1].c)[0];if(first)flow.insertBefore(band,document.getElementById(first[0]))});
+
+let path=null;
+const onEdge=e=>path&&path.seq.includes(e[0])&&path.seq.includes(e[1])&&!(path.ex||[]).includes(e[0]+'>'+e[1]);
+const draw=()=>{
+ const f=flow.getBoundingClientRect();const g=id=>{const r=document.getElementById(id).getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height}};
+ let h='';
+ for(const e of E){const a=g(e[0]),b=g(e[1]);let d,lx,ly;
+  if(e[3]==='loop'){const x1=a.x+a.w,y1=a.y+a.h/2,x2=b.x+b.w,y2=b.y+b.h/2,cx=Math.max(x1,x2)+70;d=`M${x1} ${y1}C${cx} ${y1},${cx} ${y2},${x2+2} ${y2}`;lx=cx-48;ly=(y1+y2)/2}
+  else if(e[3]==='loopL'){const x1=a.x,y1=a.y+a.h/2,x2=b.x,y2=b.y+b.h/2,cx=Math.min(x1,x2)-46;d=`M${x1} ${y1}C${cx} ${y1},${cx} ${y2},${x2-2} ${y2}`;lx=null}
+  else if(Math.abs(a.y-b.y)<5){const y=a.y+a.h/2;d=`M${a.x+a.w} ${y}L${b.x-2} ${y}`;lx=null}
+  else{const x1=a.x+a.w/2,y1=a.y+a.h,x2=b.x+b.w/2,y2=b.y-2,m=(y1+y2)/2;d=`M${x1} ${y1}C${x1} ${m},${x2} ${m},${x2} ${y2}`;lx=x2+6;ly=y2-10}
+  const on=onEdge(e);h+=`<path class="e${on?' on':''}" d="${d}" marker-end="url(#${on?'arb':'ar'})"/>`;if(e[2]&&lx!==null&&f.width>900)h+=`<text class="el" x="${lx}" y="${ly}">${esc(e[2])}</text>`}
+ svg.innerHTML=svg.querySelector('defs').outerHTML+h};
+const ro=new ResizeObserver(draw);ro.observe(flow);
+
+const pick=document.getElementById('pick'),go=document.getElementById('go');
+pick.insertAdjacentHTML('beforeend',P.map(p=>`<button class="pb" data-p="${p.id}" aria-pressed="false">${esc(p.n)}</button>`).join(''));
+const setPath=p=>{path=p;pick.querySelectorAll('.pb').forEach(b=>b.setAttribute('aria-pressed',String(!!p&&b.dataset.p===p.id)));flow.classList.toggle('dim',!!p);flow.querySelectorAll('.nd').forEach(n=>n.classList.toggle('on',!!p&&p.seq.includes(n.id)));go.disabled=!p;go.textContent=p?`2. Walk through it (${p.seq.length} steps)`:'2. Pick a start above, then walk through it';draw()};
+pick.addEventListener('click',e=>{const b=e.target.closest('.pb');if(!b)return;const p=P.find(x=>x.id===b.dataset.p);setPath(path===p?null:p)});
+
+const panel=document.getElementById('panel'),pbody=document.getElementById('pbody'),tabs=document.getElementById('tabs');
+let cur=null,tab='steps',walk=-1;
+const TB=[['steps','Steps'],['man','Manual backup'],['tools','Tools & owner'],['risk','Risks']];
+const ownH=o=>o?`<div class="own" style="margin-top:8px"><b>${esc(o[0])}</b> <span class="chip ${o[2]==='none'?'c-none':o[2]==='doc'?'c-doc':'c-inf'}">${o[2]==='none'?'No owner named: assign one':o[2]==='doc'?'From doc':'Suggested: confirm'}</span><div>${esc(o[1])}</div></div>`:'';
+const body=()=>{const n=N[cur];let h='';
+ if(tab==='steps')h=`<h4>What happens</h4><ol>${n.steps.map(s=>`<li>${tx(s)}</li>`).join('')}</ol><h4>Training and links</h4>${n.train.length?`<ul class="tl">${n.train.map(l=>`<li>${lk(l)}</li>`).join('')}</ul>`:'<p style="color:var(--mut)">None for this step.</p>'}`;
+ if(tab==='man')h=`<h4>If the automation or tool is broken</h4><ol>${n.man.map(s=>`<li>${tx(s)}</li>`).join('')}</ol>${(n.tpl||[]).map(k=>`<h4>Template: ${{asana:'Asana task',esc:'#cs-escalation alert',brief:'Brief email',slack:'Work order Slack channel',maint:'#maintenance',inv:'Invoice email'}[k]}</h4><div class="tp"><button class="cp" data-t="${k}">Copy</button><pre>${esc(T[k])}</pre></div>`).join('')}`;
+ if(tab==='tools')h=`<h4>Tools and connections</h4><ul class="tl">${n.tools.map(t=>`<li><b>${tx(t[0])}</b> <span class="chip c-${t[1]}">${ST[t[1]]}</span>${t[2]?`<div style="font-size:15px;color:var(--mut)">${tx(t[2])}</div>`:''}</li>`).join('')}</ul><h4>Data owner</h4>${ownH(n.own)}${ownH(n.own2)}`;
+ if(tab==='risk')h=`<h4>Common failure points</h4><ul>${n.fail.map(s=>`<li>${tx(s)}</li>`).join('')||'<li>None known.</li>'}</ul><h4>Exceptions and open questions</h4><ul>${n.exc.map(s=>`<li>${tx(s)}</li>`).join('')||'<li>None known yet.</li>'}</ul>`;
+ pbody.innerHTML=h;tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===tab)))};
+tabs.innerHTML=TB.map(t=>`<button role="tab" data-k="${t[0]}">${t[1]}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.k;body()}});
+pbody.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(T[b.dataset.t]);b.textContent='Copied'}catch(_){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1800)});
+const lv=document.getElementById('logicview');
+const showLogic=n=>{if(!n.logic){lv.classList.remove('on');lv.innerHTML='';return}
+ const box=(t,c='')=>`<div class="lf-box ${c}">${esc(t)}</div>`;
+ const norm=x=>typeof x==='string'?['s',x]:x;
+ const item=x=>{x=norm(x);return x[0]==='s'?`<div class="lf-it" data-k="s">${box(x[1],/^(End|Stop)/.test(x[1])?'lf-end':'')}</div>`:
+  `<div class="lf-it" data-k="if">${box(x[1],'lf-dec')}<div class="lf-row">${x[2].map(b=>`<div class="lf-br" data-l="${esc(b[0])}">${b[1].length?b[1].map(item).join(''):'<div class="lf-it" data-k="s"><div class="lf-box lf-go">Carry on</div></div>'}</div>`).join('')}</div></div>`};
+ lv.innerHTML=`<h3>${esc(n.title)}: how it decides</h3><div class="lf"><svg class="lf-svg"><defs><marker id="lfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--mut)"/></marker></defs></svg>${n.logic.map(item).join('')}</div>`;
+ lv.classList.add('on');lv.scrollTop=0;requestAnimationFrame(drawLogic)};
+const drawLogic=()=>{const wrap=lv.querySelector('.lf');if(!wrap)return;const svg=wrap.querySelector('svg');svg.querySelectorAll('path.e,text').forEach(e=>e.remove());
+ const W=wrap.getBoundingClientRect();svg.setAttribute('width',wrap.scrollWidth);svg.setAttribute('height',wrap.scrollHeight);
+ const pt=(el,top)=>{const r=el.getBoundingClientRect();return [r.left-W.left+r.width/2, top?r.top-W.top:r.bottom-W.top]};
+ const line=(a,b,lab)=>{const m=(a[1]+b[1])/2;const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('class','e');p.setAttribute('d',`M${a[0]},${a[1]} C${a[0]},${m} ${b[0]},${m} ${b[0]},${b[1]-2}`);p.setAttribute('marker-end','url(#lfa)');svg.appendChild(p);
+  if(lab){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.textContent=lab;t.setAttribute('x',b[0]+8);t.setAttribute('y',b[1]-10);svg.appendChild(t)}};
+ const entry=it=>it.querySelector(':scope>.lf-box');
+ // seq: draw a list of items, return the boxes that flow on to whatever comes next
+ const seq=(its)=>{let prev=null;its.forEach(it=>{if(prev)prev.forEach(b=>line(pt(b,0),pt(entry(it),1)));prev=exits(it)});return prev||[]};
+ const exits=it=>{const b=entry(it);if(it.dataset.k==='s')return b.classList.contains('lf-end')?[]:[b];
+  let out=[];it.querySelectorAll(':scope>.lf-row>.lf-br').forEach(br=>{const kids=[...br.querySelectorAll(':scope>.lf-it')];line(pt(b,0),pt(entry(kids[0]),1),br.dataset.l);out=out.concat(seq(kids))});return out};
+ seq([...wrap.querySelectorAll(':scope>.lf-it')])};
+addEventListener('resize',()=>{if(lv.classList.contains('on'))drawLogic()});
+const open=(id,t)=>{cur=id;const n=N[id];tab=t||'steps';showLogic(n);
+ document.getElementById('pk').textContent=KIND[n.t];document.getElementById('pt').textContent=n.title;document.getElementById('pw').textContent='Who: '+n.who;document.getElementById('ps').textContent=n.sum;
+ const wk=document.getElementById('wk');wk.hidden=walk<0;
+ if(walk>=0){const L2=path.seq.length;document.getElementById('pn').textContent=`Step ${walk+1} of ${L2}`;document.getElementById('pg').style.width=((walk+1)/L2*100)+'%';document.getElementById('nx').textContent=walk===L2-1?'Finish':'Next';document.getElementById('pv').disabled=walk===0}
+ flow.querySelectorAll('.nd').forEach(x=>x.classList.toggle('now',x.id===id&&walk>=0));
+ body();panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.classList.add('po')};
+const close=()=>{lv.classList.remove('on');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');document.body.classList.remove('po');walk=-1;flow.querySelectorAll('.now').forEach(x=>x.classList.remove('now'))};
+const step=i=>{walk=i;const id=path.seq[i];document.getElementById(id).scrollIntoView({behavior:'smooth',block:'center'});open(id,path.manual&&N[id].man&&N[id].t==='auto'?'man':'steps')};
+flow.addEventListener('click',e=>{const b=e.target.closest('.nd');if(!b)return;walk=path?path.seq.indexOf(b.id):-1;open(b.id)});
+go.addEventListener('click',()=>path&&step(0));
+document.getElementById('nx').addEventListener('click',()=>walk<path.seq.length-1?step(walk+1):close());
+document.getElementById('pv').addEventListener('click',()=>walk>0&&step(walk-1));
+document.getElementById('xb').addEventListener('click',close);document.getElementById('scrim').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(!panel.classList.contains('open'))return;if(e.key==='Escape')close();if(walk>=0&&e.key==='ArrowRight'&&walk<path.seq.length-1)step(walk+1);if(walk>=0&&e.key==='ArrowLeft'&&walk>0)step(walk-1)});
+
+document.getElementById('brk').innerHTML=Object.entries(N).flatMap(([id,n])=>n.fail.map(f=>`<li><button data-n="${id}">${esc(n.title)}</button><div>${tx(f)}</div></li>`)).join('');
+document.getElementById('brk').addEventListener('click',e=>{const b=e.target.closest('button');if(b){walk=-1;open(b.dataset.n,'risk')}});
+const C=[
+ ['Escalation state name','Doc says "Escalated", "Escalation" and "CS Escalation". The automation needs the exact Intercom name.'],
+ ['Tech state name','Doc says both "Tech Required" and "Technician Required". Same issue.'],
+ ['Summary and Invoice forms','"Connected Forms" lists Fillout links. The automation sections link to Zite editors. Which platform is live?'],
+ ['Work Order Form','Two different links: trajektsports.fillout.com/work-order-form and form.fillout.com/t/17jADgBQK1us.'],
+ ['Slack posts','Automation section says one Slack message. Manual steps say a Slack channel and #maintenance.'],
+ ['Doc ends at invoice','Maintenance Checklist form, finance check and weekly audit are not in the doc yet.']];
+document.getElementById('cfl').innerHTML=C.map(c=>`<li><b>${esc(c[0])}</b><div>${esc(c[1])}</div></li>`).join('');
+const S=[
+ ['Intercom','Customer tickets; state change starts the flow','n8n (webhook, Dev Hub app)','conn'],
+ ['n8n Cloud','4 automations: Intercom triage, Tech Brief, Summary, Invoice','Intercom, Airtable, Asana, Slack, Gmail, Calendar, Sheets','risk','No owner named for any of the 4 workflows'],
+ ['Airtable (Trajekt base)','Source of truth: Work Orders, Summary, Cost, Contact, Machines, MachineConfigRules','n8n, Fillout, Retool','conn'],
+ ['Fillout / Zite','Work Order, Summary, Invoice and Maintenance forms','n8n, Airtable','risk','Platform conflict (see above)'],
+ ['Asana','Tech Required tasks on FS and OPS boards','n8n','hard','Tagged people are fixed names'],
+ ['Slack','#cs-escalation, #maintenance, one channel per work order','n8n','hard','Invites depend on Slack ID in Contact'],
+ ['Gmail','Brief emails, update replies, invoice emails','n8n','conn','Sending account not documented'],
+ ['Google Calendar','Tech Visits calendar','n8n','conn'],
+ ['Google Sheets','Invoice Tracking Sheet','n8n','risk','Limited access'],
+ ['Retool','Ops, Customer Health and Ops Internal dashboards','Airtable','conn']];
+document.getElementById('sys').innerHTML=S.map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td><td>${esc(s[2])}</td><td><span class="chip c-${s[3]}">${ST[s[3]]}</span>${s[4]?`<div style="font-size:14px;color:var(--mut)">${esc(s[4])}</div>`:''}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
