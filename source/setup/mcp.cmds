@@ -1,0 +1,2 @@
+# After "claude mcp add", the server is in the list. Before you sign in, it says: Needs authentication.
+cd ~/Projects/trajekt && claude mcp list 2>/dev/null | grep -i "retool"

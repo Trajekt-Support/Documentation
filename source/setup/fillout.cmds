@@ -1,0 +1,14 @@
+# The key sits in FILLOUT_API_KEY. Nobody types it, and it never goes in a chat.
+API=https://api.fillout.com/v1/api
+
+# 1. How many forms do we have?
+curl -s -H "Authorization: Bearer $FILLOUT_API_KEY" $API/forms | jq length
+
+# 2. Find a form by its name.
+curl -s -H "Authorization: Bearer $FILLOUT_API_KEY" $API/forms | jq -r '.[] | select(.name | test("Inventory Flow")) | "\(.formId)  \(.name)"'
+
+# 3. Read its questions.
+curl -s -H "Authorization: Bearer $FILLOUT_API_KEY" $API/forms/9TxL3NPGKqus | jq -r '.questions[] | "\(.type)  \(.name)"'
+
+# 4. Count its submissions.
+curl -s -H "Authorization: Bearer $FILLOUT_API_KEY" $API/forms/9TxL3NPGKqus/submissions | jq .totalResponses

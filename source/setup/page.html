@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fillout and Retool Setup Guide</title>
+<meta name="description" content="How to connect your AI (Claude Code) to Fillout and Retool at Trajekt, and how to use each. With terminal videos and screenshots.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Same look as the flow guides: Trajekt black, blue #3E63DD, green #30A46C, Figtree + Inter. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0e13);--ink:light-dark(#030303,#eef0f6);--mut:light-dark(#596070,#9aa2b4);--line:light-dark(#dfe3ea,#272c37);--band:light-dark(#f5f7fb,#12151c);--card:light-dark(#fff,#161a22);--blue:#3E63DD;--green:#30A46C;--amber:#C27C00;--red:#D93D42;--tint:light-dark(#eef2fe,#1a2240);--gt:light-dark(#e9f6ef,#132a1f);--at:light-dark(#fdf3e1,#2e2412);--rt:light-dark(#fde9ea,#341a1c);--code:light-dark(#10131a,#05070b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Figtree,Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid #9EB1FF;outline-offset:2px}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:940px;margin:0 auto}
+header{background:#030303;color:#fff}
+header h1{font-size:clamp(30px,5vw,46px)}
+header p{color:#c5cbe0;max-width:66ch;margin:12px 0 0}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.jump a{min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid #3a3f4d;background:#12141a;color:#fff;text-decoration:none;font-weight:600}
+.jump a:hover{border-color:var(--blue)}
+h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:6px}
+.lead{color:var(--mut);margin:0 0 22px;max-width:70ch}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);background:var(--band)}tr:last-child td{border-bottom:0}
+.chip{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.yes{background:var(--gt);color:var(--green)}.no{background:var(--rt);color:var(--red)}.part{background:var(--at);color:var(--amber)}
+.step{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px}
+.step>.n{grid-row:1/99;font:800 30px/1 Figtree,Inter,sans-serif;color:var(--blue)}
+.step h3{font-size:20px;margin-bottom:6px}
+.step p{margin:6px 0}.step ul,.step ol{margin:6px 0;padding-left:22px}.step li{margin:4px 0}
+.cmd{position:relative;margin:10px 0}
+.cmd pre{margin:0;background:var(--code);color:#e8ecf5;border-radius:10px;padding:12px 64px 12px 14px;font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd button{position:absolute;top:7px;right:7px;min-height:30px;padding:3px 10px;border-radius:8px;border:1px solid #3a3f4d;background:#1b1f29;color:#e8ecf5;cursor:pointer;font:600 13px Inter,sans-serif}
+code{font:14px "JetBrains Mono",ui-monospace,Menlo,monospace;background:var(--band);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+figure{margin:12px 0 4px}
+figure video,figure img{display:block;width:100%;height:auto;border-radius:10px;border:1.5px solid var(--line);background:#10131a}
+figure img.shot{max-width:620px}
+figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.see{background:var(--gt);border-radius:10px;padding:9px 12px;margin:10px 0}.see b{color:var(--green)}
+.warn{background:var(--at);border-radius:10px;padding:9px 12px;margin:10px 0}.warn b{color:var(--amber)}
+.stop{background:var(--rt);border-radius:10px;padding:9px 12px;margin:10px 0}.stop b{color:var(--red)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.rules div{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.rules b{display:block;font-family:Figtree,Inter,sans-serif;font-size:17px;margin-bottom:3px}
+.fl{list-style:none;padding:0;margin:0}.fl li{padding:10px 0;border-bottom:1px solid var(--line)}.fl li:last-child{border-bottom:0}
+.src{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.step{grid-template-columns:1fr}.step>.n{grid-row:auto}.rules{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <h1>Connect your AI to Fillout and Retool</h1>
+  <p>How to set up Claude Code so it can work with our Fillout forms and our Retool dashboards, and what to ask it. Each step has the exact command. The videos show the real commands running.</p>
+  <div class="jump"><a href="#fillout">Fillout</a><a href="#retool">Retool</a><a href="#ai">For the AI</a></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>What exists for each tool</h2>
+  <p class="lead">Checked on 2026-12-18 against the official documentation and on a Trajekt Mac.</p>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Way in</th><th>Fillout</th><th>Retool</th></tr></thead>
+    <tbody>
+      <tr><td><b>MCP</b><br><span class="src">The AI talks to the tool directly</span></td>
+        <td><span class="chip part">Not for forms</span><br>The Zite MCP reaches the database product and Zite apps. It cannot create or edit a Fillout form.</td>
+        <td><span class="chip yes">Yes</span><br>Lets the AI look inside Retool: apps, resources, workflows and run logs.</td></tr>
+      <tr><td><b>CLI</b><br><span class="src">A command in the terminal</span></td>
+        <td><span class="chip no">None</span><br>Fillout has no command-line tool.</td>
+        <td><span class="chip yes">Yes</span><br>The <code>retool</code> command. This is how we change a dashboard.</td></tr>
+      <tr><td><b>API</b><br><span class="src">Read data with a key</span></td>
+        <td><span class="chip yes">Yes</span><br>Read forms, questions and submissions. It cannot create or edit a form.</td>
+        <td><span class="src">Not needed. The CLI and the MCP cover it.</span></td></tr>
+      <tr><td><b>Editor in the browser</b></td>
+        <td>The only place to build or change a form.</td>
+        <td>Works too. Kristyan edits the Operation Dashboard there.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="rules">
+    <div><b>Everything is production</b>Our forms and dashboards are live. A change reaches real customers and staff.</div>
+    <div><b>No key in a chat</b>Never paste a password or an API key in a chat with an AI. Type it in the terminal.</div>
+    <div><b>Elliot says "publish"</b>Nothing goes live until Elliot says the word. A preview is fine.</div>
+  </div>
+</div></section>
+
+<section class="band" id="fillout" style="background:var(--band)"><div class="wrap">
+  <h2>Part 1: Fillout</h2>
+  <p class="lead">Fillout is where our forms live: Work Order Form, Inventory Flow Form, Machine Shipment and about 100 more. The AI can read them through the API. A person changes them in the editor.</p>
+
+  <div class="step"><div class="n">1</div><div>
+    <h3>Know what the AI can do</h3>
+    <ul>
+      <li><b>Read</b> the list of forms, the questions of a form with their IDs, and the submissions. This uses the API (steps 3 and 4).</li>
+      <li><b>Not possible:</b> create or change a form. No MCP and no API can do it. Open the form in the Fillout editor and change it by hand.</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <h3>Sign in to Fillout</h3>
+    <p>Open <a href="https://build.fillout.com/home" target="_blank" rel="noopener">build.fillout.com</a>. The page moves you to <b>app.zite.com</b>. Zite is the new home of Fillout, so this is correct. Sign in with your Trajekt account.</p>
+    <figure><img class="shot" alt="The Zite sign-in page with Sign in with Google, Sign in with Microsoft and Sign in with email" src="{{media:zite_login.jpg}}"><figcaption>Screenshot: the sign-in page that Fillout now opens.</figcaption></figure>
+    <div class="warn"><b>No account?</b> Ask Elliot for an invite to the Trajekt workspace.</div>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <h3>Save the API key on your computer (one time)</h3>
+    <p>The key lets the AI read our forms. It works for the whole Trajekt organization, so treat it like a password. Ask Elliot before you copy it.</p>
+    <ol>
+      <li>In Fillout, click the <b>organization name</b> at the top left.</li>
+      <li>Click <b>Settings</b>, then <b>Developer</b>. Stay on the <b>API key</b> tab.</li>
+      <li>In the API menu, choose <b>Forms API</b>. Click <b>Copy</b>.</li>
+      <li>Open the Terminal app. Paste this command and press Enter. It asks for the key. Paste the key (you see nothing while you paste) and press Enter again.</li>
+    </ol>
+    <div class="cmd"><pre>read -s "k?Paste the Fillout key, then press Enter: " &amp;&amp; echo "export FILLOUT_API_KEY=\"$k\"" &gt;&gt; ~/.zshrc &amp;&amp; source ~/.zshrc &amp;&amp; echo " saved"</pre><button>Copy</button></div>
+    <div class="see"><b>You should see:</b> the word <code>saved</code>. The key is now stored as <code>FILLOUT_API_KEY</code>. Your AI uses it by that name and never sees you type it.</div>
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <h3>Check that it works</h3>
+    <p>Run these four commands, or ask your AI to run them. The video shows them on our real forms.</p>
+    <figure><video controls preload="none" poster="{{media:fillout.jpg}}"><source src="{{media:fillout.mp4}}" type="video/mp4"></video><figcaption>Video (40 s): count the forms, find a form by name, read its questions, count its submissions.</figcaption></figure>
+    <div class="cmd"><pre>API=https://api.fillout.com/v1/api
+curl -s -H "Authorization: Bearer $FILLOUT_API_KEY" $API/forms | jq length</pre><button>Copy</button></div>
+    <div class="cmd"><pre>curl -s -H "Authorization: Bearer $FILLOUT_API_KEY" $API/forms | jq -r '.[] | select(.name | test("Inventory Flow")) | "\(.formId)  \(.name)"'</pre><button>Copy</button></div>
+    <div class="cmd"><pre>curl -s -H "Authorization: Bearer $FILLOUT_API_KEY" $API/forms/9TxL3NPGKqus | jq -r '.questions[] | "\(.type)  \(.name)"'</pre><button>Copy</button></div>
+    <div class="cmd"><pre>curl -s -H "Authorization: Bearer $FILLOUT_API_KEY" $API/forms/9TxL3NPGKqus/submissions | jq .totalResponses</pre><button>Copy</button></div>
+    <div class="see"><b>You should see:</b> a number of forms (103 on 2026-12-18), then the form's ID and name, then its questions.</div>
+  </div></div>
+
+  <div class="step"><div class="n">5</div><div>
+    <h3>What to ask your AI</h3>
+    <ul>
+      <li>"List our Fillout forms with Work Order in the name."</li>
+      <li>"Show me the questions of the Inventory Flow Form, with their IDs."</li>
+      <li>"How many submissions did the Machine Shipment form get this month?"</li>
+      <li>"Compare the questions of the Work Order Form with the fields the Tech Brief automation reads."</li>
+      <li>"I want to add a question to this form. Tell me what to click in the editor, and what in n8n must change after."</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="n">6</div><div>
+    <h3>The Zite MCP: you do not need it for forms</h3>
+    <p>Fillout's MCP is now the <b>Zite MCP</b>. It reads and writes tables in the Zite database and builds Zite apps. Trajekt keeps its data in Airtable, so we do not use it today. The command is here in case that changes.</p>
+    <div class="cmd"><pre>claude mcp add --scope user --transport http zite https://mcp.zite.com/mcp</pre><button>Copy</button></div>
+    <p>Then quit Claude Code and open it again. Type <code>/mcp</code>, pick <b>zite</b>, pick <b>Authenticate</b>, and sign in in the browser.</p>
+    <div class="warn"><b>Not tested at Trajekt.</b> These steps come from Zite's documentation. Nobody here has connected it yet.</div>
+  </div></div>
+
+  <div class="step"><div class="n">!</div><div>
+    <h3>What breaks</h3>
+    <ul class="fl">
+      <li><b>A question deleted and added again gets a new ID.</b> Our automations find each answer by its question ID, so that answer then arrives blank. Fix: put the new ID in the automation's first step.</li>
+      <li><b>A copied or rebuilt form gets a new form ID.</b> The webhook and the automations stay with the old form. Fix: add the webhook to the new form, and tell Elliot.</li>
+      <li><b>A record picker sends the record under the name of its main field.</b> If that field is renamed in Airtable, the automation reads blank.</li>
+      <li><b>Date and time answers use the time zone of the person who fills in the form</b>, not the time zone of the facility.</li>
+      <li><b>One form connects to one Airtable base.</b></li>
+      <li><b><code>totalResponses</code> is not the full count when you set a limit.</b> With <code>limit=1</code> it answers 1. Count without a limit, as in step 4.</li>
+      <li><b>The API allows 5 requests per second.</b> Slow down a script that reads many forms.</li>
+    </ul>
+  </div></div>
+</div></section>
+
+<section class="band" id="retool"><div class="wrap">
+  <h2>Part 2: Retool</h2>
+  <p class="lead">Retool is where our dashboards live: Operation Dashboard, Revenue Dashboard and Internal Operations Dashboard. The <b>CLI</b> is how you and your AI change a dashboard. The <b>MCP</b> lets the AI look inside Retool.</p>
+
+  <div class="step"><div class="n">1</div><div>
+    <h3>Install the Retool CLI (one time)</h3>
+    <p>You need Node.js 22, git and pnpm on your computer. Ask your AI to check. Then:</p>
+    <div class="cmd"><pre>pnpm i -g @tryretool/cli</pre><button>Copy</button></div>
+    <div class="cmd"><pre>retool --version</pre><button>Copy</button></div>
+    <div class="see"><b>You should see:</b> a version number, for example <code>0.12.170</code>. The CLI updates itself.</div>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <h3>Sign in to Retool from the terminal</h3>
+    <div class="cmd"><pre>retool auth login --host trajektsports.retool.com</pre><button>Copy</button></div>
+    <p>Your browser opens the Trajekt Retool sign-in page. Sign in with your Trajekt account, then go back to the terminal.</p>
+    <figure><img class="shot" alt="The Trajekt Retool sign-in page with a Sign in with Google button and an email and password form" src="{{media:retool_login.jpg}}"><figcaption>Screenshot: the sign-in page that the command opens.</figcaption></figure>
+    <p>Check who you are signed in as:</p>
+    <div class="cmd"><pre>retool whoami</pre><button>Copy</button></div>
+    <figure><img class="shot" alt="Terminal output of retool whoami with a name, an email and the host trajektsports.retool.com" src="{{media:retool_whoami.jpg}}"><figcaption>Screenshot: your name, your email and the Trajekt host.</figcaption></figure>
+    <div class="warn"><b>The sign-in expires.</b> When a command says you are not signed in, run the login command again.</div>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <h3>Give your AI the Retool skill</h3>
+    <p>The skill teaches the AI the shape of a Retool app. Without it, the AI guesses.</p>
+    <div class="cmd"><pre>retool skill install</pre><button>Copy</button></div>
+    <p>Then start a new Claude Code session, so it loads the skill.</p>
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <h3>Connect the Retool MCP</h3>
+    <div class="cmd"><pre>claude mcp add --scope user --transport http retool https://trajektsports.retool.com/mcp</pre><button>Copy</button></div>
+    <ol>
+      <li>Quit Claude Code and open it again.</li>
+      <li>Type <code>/mcp</code> and press Enter. Pick <b>retool</b>. Pick <b>Authenticate</b>.</li>
+      <li>Your browser opens. Sign in to Retool, then click <b>Authorize</b>.</li>
+      <li>Go back to Claude Code.</li>
+    </ol>
+    <figure><video controls preload="none" poster="{{media:mcp.jpg}}"><source src="{{media:mcp.mp4}}" type="video/mp4"></video><figcaption>Video (9 s): before you sign in, the list says "Needs authentication". After you sign in, it says "Connected".</figcaption></figure>
+    <div class="stop"><b>Do not build an app through the MCP.</b> App building through the MCP spends Retool AI credits. Trajekt rule: no AI credits. Build with the CLI. Looking at apps, resources and workflows through the MCP spends none.</div>
+  </div></div>
+
+  <div class="step"><div class="n">5</div><div>
+    <h3>The everyday loop</h3>
+    <p>This is what your AI does when you ask for a change. The video shows the safe half: find the app, download it and check it. Nothing is sent to Retool.</p>
+    <figure><video controls preload="none" poster="{{media:retool.jpg}}"><source src="{{media:retool.mp4}}" type="video/mp4"></video><figcaption>Video (44 s): <code>whoami</code>, find the Operation Dashboard, list its branches, clone one, install, check.</figcaption></figure>
+    <table>
+      <thead><tr><th>Command</th><th>What it does</th><th>Changes Retool?</th></tr></thead>
+      <tbody>
+        <tr><td><code>retool apps</code></td><td>Lists our apps with their IDs.</td><td>No</td></tr>
+        <tr><td><code>retool branch --app &lt;id&gt;</code></td><td>Lists the branches of an app.</td><td>No</td></tr>
+        <tr><td><code>retool apps clone &lt;id&gt; --branch &lt;name&gt;</code></td><td>Downloads that branch to a folder.</td><td>No</td></tr>
+        <tr><td><code>pnpm install</code> then <code>retool check</code></td><td>Installs the packages, then checks that the app builds.</td><td>No</td></tr>
+        <tr><td><code>retool checkout -b &lt;name&gt;</code></td><td>Makes your own branch from main.</td><td>Adds a branch</td></tr>
+        <tr><td><code>retool push -m "what changed" --wait</code></td><td>Sends your branch and prints a <b>preview</b> link. Not live.</td><td>Your branch only</td></tr>
+        <tr><td><code>retool publish</code></td><td>Makes it <b>live</b> for everyone.</td><td><span class="chip no">Yes: only when Elliot says "publish"</span></td></tr>
+      </tbody>
+    </table>
+  </div></div>
+
+  <div class="step"><div class="n">6</div><div>
+    <h3>What to ask your AI</h3>
+    <ul>
+      <li>"Clone the Operation Dashboard and show me where the Work Orders page is built."</li>
+      <li>"Add the tracking device to the work order table. Push a preview and give me the link."</li>
+      <li>"Which Airtable fields does the Revenue Dashboard read?"</li>
+      <li>"Look at the Retool workflow runs from last night. Did one fail, and why?" (uses the MCP)</li>
+      <li>"My preview looks right. Tell Elliot it is ready to publish." (the AI does not publish)</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="n">!</div><div>
+    <h3>What breaks</h3>
+    <ul class="fl">
+      <li><b><code>retool apps clone</code> without <code>--branch</code> is not read-only.</b> It makes a new thread and a new branch in Retool. Always name a branch.</li>
+      <li><b>Never push to another person's branch.</b> Kristyan edits the Operation Dashboard in the Retool editor and publishes to main. Make your own branch with <code>retool checkout -b</code>.</li>
+      <li><b>The sign-in expires</b>, in the CLI and in the MCP. Sign in again: <code>retool auth login</code>, or <code>/mcp</code> then Authenticate.</li>
+      <li><b>The MCP says "Needs authentication" in a new folder.</b> The server was added for one folder only. Add it again with <code>--scope user</code>, as in step 4.</li>
+      <li><b>A backend function stops after 60 seconds</b> (120 with a setting in the function). A long data pull must stop early and continue later.</li>
+      <li><b><code>retool check</code> fails right after a clone.</b> Run <code>pnpm install</code> first.</li>
+    </ul>
+  </div></div>
+</div></section>
+
+<section class="band" id="ai" style="background:var(--band)"><div class="wrap">
+  <h2>For the AI</h2>
+  <p class="lead">Read this before you touch Fillout or Retool for a Trajekt person.</p>
+  <ul class="fl">
+    <li><b>Do the setup yourself.</b> Run the commands on this page. Ask the person only to sign in, to paste a key in the terminal, or to approve.</li>
+    <li><b>Never ask for a key or a password in the chat.</b> Use <code>$FILLOUT_API_KEY</code> by name. If it is empty, send the person to Fillout step 3.</li>
+    <li><b>Fillout forms cannot be created or edited through the MCP or the API.</b> Say so. Then tell the person what to click in the editor, and which automation step must change after.</li>
+    <li><b>Do not count submissions with a limit.</b> <code>totalResponses</code> counts only up to the limit.</li>
+    <li><b>Retool: read <code>retool skill show retool-ready</code> first.</b> Clone with <code>--branch</code>. Cut your own branch. Run <code>retool check</code> before every push.</li>
+    <li><b>Never run <code>retool publish</code></b> until Elliot writes the word "publish". A push with a preview link is where you stop.</li>
+    <li><b>Do not build apps through the Retool MCP.</b> It spends AI credits. Use the CLI. Use the MCP to read.</li>
+    <li><b>Everything is production.</b> Read first. Say what you will change before you change it.</li>
+  </ul>
+  <p class="src" style="margin-top:22px">The terminal videos are recordings of real commands and real output on a Trajekt Mac, made on 2026-12-18. The email address is replaced. Sources:
+    <a href="https://docs.retool.com/build/apps/guides/create/cli" target="_blank" rel="noopener">Retool CLI</a>,
+    <a href="https://docs.retool.com/org-users/guides/mcp" target="_blank" rel="noopener">Retool MCP</a>,
+    <a href="https://developers.zite.com/mcp/connect" target="_blank" rel="noopener">Zite MCP</a>,
+    <a href="https://fillout.com/help/fillout-rest-api" target="_blank" rel="noopener">Fillout REST API</a>.</p>
+</div></section>
+
+<script>
+// Copy buttons: copy the command exactly as shown.
+document.addEventListener('click', async event => {
+  const button = event.target.closest('.cmd button');
+  if (!button) return;
+  const text = button.parentElement.querySelector('pre').textContent;
+  try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; }
+  catch (_) { button.textContent = 'Select and copy'; }
+  setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+});
+</script>
+</body>
+</html>

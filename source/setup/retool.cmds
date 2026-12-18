@@ -1,0 +1,15 @@
+# 1. Is the Retool CLI installed and signed in?
+retool --version
+retool whoami
+
+# 2. Find the app.
+retool apps | grep -i "operation"
+
+# 3. See its branches, then clone one. A clone only downloads.
+retool branch --app bc8fc59a-a18c-11f1-8257-db2f4680c613 | grep -v retool-agent
+retool apps clone bc8fc59a-a18c-11f1-8257-db2f4680c613 ops-dashboard --branch contact-links 2>&1 | grep -v "Restored"
+cd ops-dashboard && ls
+
+# 4. Install the packages once. Then check the app. Nothing is sent to Retool.
+pnpm install --silent 2>/dev/null
+retool check
